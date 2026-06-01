@@ -1,0 +1,14 @@
+fastapi==0.115.2
+uvicorn[standard]==0.31.0
+pydantic-settings==2.6.0
+aiohttp==3.10.10
+beautifulsoup4==4.12.3
+sentence-transformers==3.2.1
+faiss-cpu==1.9.0.post1
+numpy==2.2.4
+httpx==0.27.2
+redis==5.1.1
+prometheus-client==0.21.0
+python-multipart==0.0.12
+rank-bm25==0.2.2
+playwright>=1.44.0
