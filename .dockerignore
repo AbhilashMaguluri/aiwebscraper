@@ -1,0 +1,17 @@
+# Root ignore list for Docker
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+
+# Backend dev / data
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/data/*.db
+backend/data/vector_store/*
+
+# Frontend dev / build
+frontend/node_modules/
+frontend/dist/

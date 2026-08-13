@@ -1,0 +1,32 @@
+# Python ignore list for Docker build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Environment & Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+.env
+.env.*
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+
+# Data & Persistence (mount volume instead of baking local dev DBs into image)
+data/*.db
+data/*.db-journal
+data/vector_store/*
+
+# IDEs & System files
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store

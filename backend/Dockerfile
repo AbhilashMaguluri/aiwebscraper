@@ -1,39 +1,36 @@
-FROM python:3.13-slim-bookworm
+# Production Dockerfile for AI Website Knowledge Chatbot Backend
+FROM python:3.11-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+# Prevent Python from writing .pyc files and enable unbuffered output
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HOST=0.0.0.0 \
+    PORT=8000 \
+    ENV=production
 
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        curl \
-        libnss3 \
-        libatk1.0-0 \
-        libatk-bridge2.0-0 \
-        libcups2 \
-        libdrm2 \
-        libxkbcommon0 \
-        libxcomposite1 \
-        libxdamage1 \
-        libxfixes3 \
-        libxrandr2 \
-        libgbm1 \
-        libasound2 \
+# Install system dependencies required for build & HTTP checks
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt ./requirements.txt
-RUN pip install --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+# Copy requirements and install Python packages
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-# Install Playwright Chromium and its system dependencies.
-RUN pip install --no-cache-dir "playwright>=1.44.0" \
-    && playwright install chromium \
-    && playwright install-deps chromium
+# Install Playwright Chromium binary and its Linux system dependencies
+RUN playwright install --with-deps chromium
 
-COPY app ./app
-RUN mkdir -p /app/data/vector_store
+# Create data directory for SQLite metadata & FAISS vector store persistence
+RUN mkdir -p /app/data
+
+# Copy application source code
+COPY app /app/app
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Run FastAPI backend with Uvicorn, binding dynamically to $PORT
+CMD ["sh", "-c", "exec uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000}"]

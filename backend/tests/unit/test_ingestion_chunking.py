@@ -1,41 +1,31 @@
-from app.application.services.ingestion_service import IngestionService
-from app.core.config import Settings
-from app.domain.entities import CrawledPage
-
-
-class DummyDependency:
-    pass
-
-
-def build_service() -> IngestionService:
-    settings = Settings(chunk_size=12, chunk_overlap=4)
-    return IngestionService(
-        settings=settings,
-        repository=DummyDependency(),
-        scraper=DummyDependency(),
-        embedder=DummyDependency(),
-        vector_store=DummyDependency(),
-    )
+from app.application.services.chunker import chunk_text
 
 
 def test_chunk_builder_handles_empty_content():
-    service = build_service()
-    chunks = service._build_chunks(
-        ingestion_id="ing_test",
-        pages=[CrawledPage(url="https://example.com", title="x", text="")],
+    chunks = chunk_text(
+        text="",
+        title="x",
+        source_url="https://example.com",
+        target_size=12,
+        max_size=200,
+        overlap_sentences=2,
     )
     assert chunks == []
 
 
 def test_chunk_builder_generates_multiple_chunks_for_large_text():
-    service = build_service()
-    text = "abcdefghijklmnopqrstuvwxyz" * 2
+    text = " ".join([f"Sentence number {idx} is distinct and provides information." for idx in range(30)])
 
-    chunks = service._build_chunks(
-        ingestion_id="ing_test",
-        pages=[CrawledPage(url="https://example.com", title="x", text=text)],
+    chunks = chunk_text(
+        text=text,
+        title="x",
+        source_url="https://example.com",
+        target_size=100,
+        max_size=200,
+        overlap_sentences=1,
     )
 
     assert len(chunks) > 1
-    assert all(chunk.ingestion_id == "ing_test" for chunk in chunks)
-    assert chunks[0].chunk_id != chunks[1].chunk_id
+    assert all("text" in chunk and "source_url" in chunk for chunk in chunks)
+
+
